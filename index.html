@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sala HVO · Planta Baja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #181818;
+    --surface2: #222222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #888;
+    --muted2: #555;
+    --accent: #c8b89a;
+    --green: #4ade80;
+    --green-bg: rgba(74,222,128,0.08);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.10);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251,191,36,0.10);
+    --blue: #60a5fa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    animation: fadeDown 0.6s ease both;
+  }
+  .room-info {}
+  .room-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .room-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--text);
+    line-height: 1;
+  }
+  .room-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.02em;
+  }
+  .clock-block {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .clock-time {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(22px, 4vw, 34px);
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .clock-date {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+    text-align: right;
+  }
+
+  /* STATUS HERO */
+  .status-hero {
+    padding: 2rem;
+    border-bottom: 1px solid var(--border);
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .pill-occupied { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .pill-free { background: var(--green-bg); color: var(--green); border: 1px solid rgba(74,222,128,0.2); }
+  .pill-soon { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(251,191,36,0.2); }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+  .pulse-red { background: var(--red); box-shadow: 0 0 0 0 rgba(248,113,113,0.4); }
+  .pulse-green { background: var(--green); box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+  .pulse-amber { background: var(--amber); box-shadow: 0 0 0 0 rgba(251,191,36,0.4); }
+
+  .meeting-display {}
+  .meeting-title-main {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(20px, 4vw, 30px);
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .meeting-title-main em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .meeting-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .detail-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .detail-chip-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .detail-chip-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  /* PROGRESS BAR */
+  .progress-wrap {
+    margin-top: 1rem;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    border-radius: 2px;
+    transition: width 1s linear;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--red);
+  }
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* FREE STATE */
+  .free-state {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .free-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(20px, 4vw, 30px);
+    color: var(--text);
+  }
+  .free-sub { font-size: 14px; color: var(--muted); }
+  .next-preview {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .next-preview-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .next-preview-title { font-weight: 500; color: var(--text); }
+  .next-preview-meta { color: var(--muted); margin-top: 2px; }
+
+  /* TIMELINE */
+  .timeline-section {
+    padding: 2rem;
+    flex: 1;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .section-heading {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted2);
+    margin-bottom: 1.25rem;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .timeline { display: flex; flex-direction: column; }
+  .tl-row {
+    display: grid;
+    grid-template-columns: 72px 2px 1fr;
+    gap: 0 14px;
+    align-items: stretch;
+    min-height: 56px;
+  }
+  .tl-time {
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 14px;
+    text-align: right;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+  .tl-line-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .tl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-top: 11px;
+    flex-shrink: 0;
+  }
+  .tl-dot-active { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .tl-dot-upcoming { background: var(--surface2); border: 1.5px solid var(--muted2); }
+  .tl-dot-free { background: transparent; border: 1.5px solid var(--border); }
+  .tl-dot-past { background: var(--surface2); border: 1.5px solid var(--border); }
+  .tl-connector {
+    flex: 1;
+    width: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+  .tl-content {
+    padding: 10px 0 16px;
+  }
+  .tl-event-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .tl-event-name.past { color: var(--muted); font-weight: 400; }
+  .tl-event-org { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .tl-event-desc { font-size: 12px; color: var(--muted2); font-style: italic; }
+  .tl-free-label { font-size: 13px; color: var(--muted2); font-style: italic; padding-top: 12px; }
+  .active-badge {
+    display: inline-block;
+    background: var(--red-bg);
+    color: var(--red);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 1rem 2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted2);
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .footer-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+    70% { box-shadow: 0 0 0 6px transparent; opacity: 0.7; }
+    100% { box-shadow: 0 0 0 0 transparent; opacity: 1; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    header { padding: 1.25rem; align-items: flex-start; flex-direction: column; }
+    .clock-block { text-align: left; }
+    .status-hero { padding: 1.25rem; }
+    .timeline-section { padding: 1.25rem; }
+    footer { padding: 0.75rem 1.25rem; flex-direction: column; gap: 4px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="room-info">
+    <div class="room-label">Sala de reuniones</div>
+    <div class="room-name">Sala HVO</div>
+    <div class="room-sub">Planta Baja · Edificio Principal</div>
+  </div>
+  <div class="clock-block">
+    <div class="clock-time" id="clock">--:--</div>
+    <div class="clock-date" id="date-display">--</div>
+  </div>
+</header>
+
+<div class="status-hero" id="status-hero"></div>
+
+<div class="timeline-section">
+  <div class="section-heading">Agenda del día</div>
+  <div class="timeline" id="timeline"></div>
+</div>
+
+<footer>
+  <div>Actualizado automáticamente cada minuto</div>
+  <div class="footer-logo">HVO · Planta Baja</div>
+</footer>
+
+<script>
+// ─── DATOS DE DEMO ───────────────────────────────────────────────────
+// Modifica estos datos o conéctalos a tu API/Google Calendar
+const RESERVATIONS = [
+  {
+    title: "Reunión de seguimiento semanal",
+    org: "Carmen Blanco",
+    desc: "Revisión de KPIs y avances del equipo de operaciones",
+    start: "09:00",
+    end: "10:00"
+  },
+  {
+    title: "Presentación producto Q2",
+    org: "Javier Morales",
+    desc: "Demo del roadmap y nuevas funcionalidades al equipo de ventas",
+    start: "10:30",
+    end: "12:00"
+  },
+  {
+    title: "Entrevista candidato · Diseño UX",
+    org: "Lucía Fernández",
+    desc: "Entrevista técnica y revisión de portfolio para posición senior",
+    start: "12:30",
+    end: "13:15"
+  },
+  {
+    title: "Comité de dirección",
+    org: "Andrés Molina",
+    desc: "Sesión mensual de OKRs y decisiones estratégicas",
+    start: "15:00",
+    end: "17:00"
+  }
+];
+
+// ─── UTILIDADES ──────────────────────────────────────────────────────
+function toMin(t) {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function minToStr(m) {
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+function getNow() {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+function getStatus(r, now) {
+  const s = toMin(r.start), e = toMin(r.end);
+  if (now >= s && now < e) return 'active';
+  if (now < s) return 'upcoming';
+  return 'past';
+}
+
+// ─── RELOJ ───────────────────────────────────────────────────────────
+function updateClock() {
+  const d = new Date();
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+  const days = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('date-display').textContent =
+    `${days[d.getDay()]} ${d.getDate()} de ${months[d.getMonth()]}`;
+}
+
+// ─── ESTADO ACTUAL ───────────────────────────────────────────────────
+function renderStatus() {
+  const now = getNow();
+  const sorted = [...RESERVATIONS].sort((a, b) => toMin(a.start) - toMin(b.start));
+  const active = sorted.find(r => getStatus(r, now) === 'active');
+  const nextUp = sorted.find(r => getStatus(r, now) === 'upcoming');
+  const hero = document.getElementById('status-hero');
+
+  if (active) {
+    const s = toMin(active.start), e = toMin(active.end);
+    const pct = Math.min(100, Math.round(((now - s) / (e - s)) * 100));
+    const remaining = e - now;
+    const remainStr = remaining >= 60
+      ? `${Math.floor(remaining / 60)}h ${remaining % 60}min`
+      : `${remaining} min`;
+    hero.innerHTML = `
+      <div class="status-pill pill-occupied">
+        <span class="pulse pulse-red"></span>Ocupada ahora
+      </div>
+      <div class="meeting-display">
+        <div class="meeting-title-main"><em>${active.title}</em></div>
+        <div class="meeting-details">
+          <div class="detail-chip">
+            <div class="detail-chip-label">Organizador</div>
+            <div class="detail-chip-value">${active.org}</div>
+          </div>
+          <div class="detail-chip">
+            <div class="detail-chip-label">Horario</div>
+            <div class="detail-chip-value">${active.start} – ${active.end}</div>
+          </div>
+          <div class="detail-chip" style="grid-column: 1 / -1;">
+            <div class="detail-chip-label">Propósito</div>
+            <div class="detail-chip-value">${active.desc}</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%"></div>
+          </div>
+          <div class="progress-labels">
+            <span>${active.start}</span>
+            <span>Termina en ${remainStr}</span>
+            <span>${active.end}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (nextUp) {
+    const minsTo = toMin(nextUp.start) - now;
+    const isSoon = minsTo <= 30;
+    hero.innerHTML = `
+      <div class="status-pill ${isSoon ? 'pill-soon' : 'pill-free'}">
+        <span class="pulse ${isSoon ? 'pulse-amber' : 'pulse-green'}"></span>
+        ${isSoon ? `Libre · próxima en ${minsTo} min` : 'Sala disponible'}
+      </div>
+      <div class="free-state">
+        <div class="free-title">Sala libre</div>
+        <div class="free-sub">No hay ninguna reunión activa en este momento.</div>
+        <div class="next-preview">
+          <div class="next-preview-label">Próxima reserva</div>
+          <div class="next-preview-title">${nextUp.title}</div>
+          <div class="next-preview-meta">${nextUp.org} · ${nextUp.start} – ${nextUp.end}</div>
+        </div>
+      </div>
+    `;
+  } else {
+    hero.innerHTML = `
+      <div class="status-pill pill-free">
+        <span class="pulse pulse-green"></span>Sala disponible
+      </div>
+      <div class="free-state">
+        <div class="free-title">Sala libre</div>
+        <div class="free-sub">Sin más reuniones programadas para hoy.</div>
+      </div>
+    `;
+  }
+}
+
+// ─── TIMELINE ────────────────────────────────────────────────────────
+function renderTimeline() {
+  const now = getNow();
+  const sorted = [...RESERVATIONS].sort((a, b) => toMin(a.start) - toMin(b.start));
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+
+  // Construir slots con huecos libres
+  const slots = [];
+  let prev = toMin('08:00');
+  sorted.forEach(r => {
+    const rs = toMin(r.start);
+    if (rs > prev + 14) slots.push({ type: 'free', start: prev, end: rs });
+    slots.push({ type: 'meeting', ...r });
+    prev = toMin(r.end);
+  });
+  if (prev < toMin('20:00')) slots.push({ type: 'free', start: prev, end: toMin('20:00') });
+
+  slots.forEach((slot, i) => {
+    const row = document.createElement('div');
+    row.className = 'tl-row';
+    const isLast = i === slots.length - 1;
+
+    if (slot.type === 'meeting') {
+      const st = getStatus(slot, now);
+      const dotClass = st === 'active' ? 'tl-dot-active' : st === 'upcoming' ? 'tl-dot-upcoming' : 'tl-dot-past';
+      const nameClass = st === 'past' ? 'tl-event-name past' : 'tl-event-name';
+      row.innerHTML = `
+        <div class="tl-time">${slot.start}<br><span style="color:#444">${slot.end}</span></div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot ${dotClass}"></div>
+          ${!isLast ? '<div class="tl-connector"></div>' : ''}
+        </div>
+        <div class="tl-content">
+          ${st === 'active' ? '<div class="active-badge">En curso</div>' : ''}
+          <div class="${nameClass}">${slot.title}</div>
+          <div class="tl-event-org">${slot.org}</div>
+          <div class="tl-event-desc">${slot.desc}</div>
+        </div>
+      `;
+    } else {
+      const dur = slot.end - slot.start;
+      if (dur < 15) return;
+      const startStr = minToStr(slot.start);
+      const endStr = minToStr(slot.end);
+      row.innerHTML = `
+        <div class="tl-time">${startStr}</div>
+        <div class="tl-line-wrap">
+          <div class="tl-dot tl-dot-free"></div>
+          ${!isLast ? '<div class="tl-connector"></div>' : ''}
+        </div>
+        <div class="tl-content">
+          <div class="tl-free-label">Libre — ${dur >= 60 ? `${Math.floor(dur/60)}h${dur%60?` ${dur%60}min`:''}` : `${dur} min`}</div>
+        </div>
+      `;
+    }
+    tl.appendChild(row);
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+function refresh() {
+  updateClock();
+  renderStatus();
+  renderTimeline();
+}
+
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>
